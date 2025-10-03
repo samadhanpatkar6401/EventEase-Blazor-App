@@ -1,0 +1,51 @@
+@page "/registration"
+@inject EventService EventService
+
+<PageTitle>EventEase - Registration</PageTitle>
+
+<div class="container">
+    <h2>Event Registration</h2>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Register for an Event</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Event</label>
+                        <select class="form-select" @bind="selectedEventId">
+                            <option value="0">Choose an event...</option>
+                            @foreach (var eventItem in events)
+                            {
+                                <option value="@eventItem.Id">@eventItem.Title</option>
+                            }
+                        </select>
+                    </div>
+
+                    @if (selectedEventId > 0)
+                    {
+                        <RegistrationForm EventId="selectedEventId" 
+                                        OnRegistrationSubmitted="HandleRegistration" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Event> events = new();
+    private int selectedEventId = 0;
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetEvents();
+    }
+
+    private void HandleRegistration(Registration registration)
+    {
+        // Registration handled by the RegistrationForm component
+        // Additional logic can be added here if needed
+    }
+}

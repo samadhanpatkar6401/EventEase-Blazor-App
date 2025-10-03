@@ -1,0 +1,44 @@
+@page "/events"
+@inject EventService EventService
+
+<PageTitle>EventEase - All Events</PageTitle>
+
+<div class="container">
+    <h2>All Events</h2>
+    
+    <div class="row">
+        @foreach (var eventItem in events)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <EventCard Event="eventItem" OnEventUpdated="HandleEventUpdated" />
+            </div>
+        }
+    </div>
+
+    @if (!events.Any())
+    {
+        <div class="alert alert-info">
+            No events available at the moment.
+        </div>
+    }
+</div>
+
+@code {
+    private List<Event> events = new();
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetEvents();
+    }
+
+    private void HandleEventUpdated(Event updatedEvent)
+    {
+        // Event was updated, refresh the list
+        var index = events.FindIndex(e => e.Id == updatedEvent.Id);
+        if (index != -1)
+        {
+            events[index] = updatedEvent;
+            StateHasChanged();
+        }
+    }
+}

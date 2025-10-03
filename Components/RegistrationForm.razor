@@ -1,0 +1,72 @@
+@using EventEase.Models
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="registration" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    
+    <div class="registration-form">
+        <h4>Register for Event</h4>
+        
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <InputText class="form-control" @bind-Value="registration.Name" />
+            <ValidationMessage For="@(() => registration.Name)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="registration.Email" />
+            <ValidationMessage For="@(() => registration.Email)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <InputText class="form-control" @bind-Value="registration.Phone" />
+            <ValidationMessage For="@(() => registration.Phone)" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@(!IsFormValid())">
+            Register
+        </button>
+
+        <ValidationSummary />
+    </div>
+</EditForm>
+
+@if (showSuccessMessage)
+{
+    <div class="alert alert-success mt-3">
+        Registration successful! Thank you for registering.
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    [Parameter]
+    public EventCallback<Registration> OnRegistrationSubmitted { get; set; }
+
+    private Registration registration = new();
+    private bool showSuccessMessage = false;
+
+    private async Task HandleValidSubmit()
+    {
+        registration.EventId = EventId;
+        await OnRegistrationSubmitted.InvokeAsync(registration);
+        showSuccessMessage = true;
+        registration = new Registration();
+        
+        // Hide success message after 3 seconds
+        await Task.Delay(3000);
+        showSuccessMessage = false;
+        StateHasChanged();
+    }
+
+    private bool IsFormValid()
+    {
+        return !string.IsNullOrEmpty(registration.Name) &&
+               !string.IsNullOrEmpty(registration.Email) &&
+               !string.IsNullOrEmpty(registration.Phone);
+    }
+}

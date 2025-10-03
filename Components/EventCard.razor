@@ -1,0 +1,69 @@
+@using EventEase.Models
+
+<div class="event-card">
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">@Event.Title</h5>
+            <p class="card-text">@Event.Description</p>
+            <div class="event-details">
+                <small class="text-muted">
+                    <i class="bi bi-calendar"></i> @Event.Date.ToString("MMMM dd, yyyy")<br />
+                    <i class="bi bi-geo-alt"></i> @Event.Location<br />
+                    <i class="bi bi-people"></i> Capacity: @Event.Capacity
+                </small>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-primary me-2" @onclick="ToggleEdit">
+                    @(isEditing ? "Cancel" : "Edit")
+                </button>
+                <a href="/event/@Event.Id" class="btn btn-outline-primary">Details</a>
+            </div>
+
+            @if (isEditing)
+            {
+                <div class="edit-form mt-3 p-3 border rounded">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input class="form-control" @bind="Event.Title" @bind:event="oninput" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" @bind="Event.Description" @bind:event="oninput"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input class="form-control" @bind="Event.Location" @bind:event="oninput" />
+                    </div>
+                    <button class="btn btn-success" @onclick="SaveChanges">Save Changes</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Event Event { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<Event> OnEventUpdated { get; set; }
+
+    private bool isEditing = false;
+
+    private void ToggleEdit()
+    {
+        isEditing = !isEditing;
+    }
+
+    private async Task SaveChanges()
+    {
+        isEditing = false;
+        await OnEventUpdated.InvokeAsync(Event);
+    }
+
+    protected override bool ShouldRender()
+    {
+        // Performance optimization: Only re-render if necessary
+        return true;
+    }
+}

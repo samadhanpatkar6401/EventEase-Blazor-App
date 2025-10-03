@@ -1,0 +1,58 @@
+@using EventEase.Models
+@inject AttendanceService AttendanceService
+
+<div class="attendance-tracker">
+    <h4>Attendance Tracker</h4>
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Event @EventId</h5>
+            <p class="card-text">
+                Total Registrations: <strong>@currentAttendance</strong>
+            </p>
+            <div class="progress mb-3">
+                <div class="progress-bar" role="progressbar" 
+                     style="width: @(GetAttendancePercentage())%" 
+                     aria-valuenow="@currentAttendance" 
+                     aria-valuemin="0" 
+                     aria-valuemax="@Capacity">
+                    @GetAttendancePercentage()%
+                </div>
+            </div>
+            <button class="btn btn-outline-secondary" @onclick="RefreshAttendance">
+                Refresh
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    [Parameter]
+    public int Capacity { get; set; } = 100;
+
+    private int currentAttendance = 0;
+
+    protected override void OnInitialized()
+    {
+        RefreshAttendance();
+    }
+
+    private void RefreshAttendance()
+    {
+        currentAttendance = AttendanceService.GetAttendanceCount(EventId);
+    }
+
+    private int GetAttendancePercentage()
+    {
+        if (Capacity == 0) return 0;
+        return (int)Math.Round((double)currentAttendance / Capacity * 100);
+    }
+
+    protected override bool ShouldRender()
+    {
+        // Performance optimization
+        return true;
+    }
+}

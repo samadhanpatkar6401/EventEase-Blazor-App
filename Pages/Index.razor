@@ -1,0 +1,76 @@
+@page "/"
+@inject UserSessionService UserSession
+
+<PageTitle>EventEase - Home</PageTitle>
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to EventEase</h1>
+    <p class="lead">Manage your events with ease</p>
+    
+    @if (UserSession.CurrentUser.IsLoggedIn)
+    {
+        <div class="alert alert-success">
+            Welcome back, @UserSession.CurrentUser.Name!
+        </div>
+    }
+    
+    <div class="mt-4">
+        <a href="/events" class="btn btn-primary btn-lg me-3">Browse Events</a>
+        <button class="btn btn-outline-secondary btn-lg" @onclick="ToggleLogin">
+            @(UserSession.CurrentUser.IsLoggedIn ? "Logout" : "Login")
+        </button>
+    </div>
+
+    @if (showLoginForm && !UserSession.CurrentUser.IsLoggedIn)
+    {
+        <div class="login-form mt-4 p-4 border rounded mx-auto" style="max-width: 400px;">
+            <h5>Login</h5>
+            <div class="mb-3">
+                <input @bind="loginName" class="form-control" placeholder="Your Name" />
+            </div>
+            <div class="mb-3">
+                <input @bind="loginEmail" class="form-control" placeholder="Your Email" />
+            </div>
+            <button class="btn btn-primary" @onclick="Login">Login</button>
+        </div>
+    }
+</div>
+
+@code {
+    private bool showLoginForm = false;
+    private string loginName = string.Empty;
+    private string loginEmail = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        UserSession.OnChange += StateHasChanged;
+    }
+
+    private void ToggleLogin()
+    {
+        if (UserSession.CurrentUser.IsLoggedIn)
+        {
+            UserSession.Logout();
+        }
+        else
+        {
+            showLoginForm = !showLoginForm;
+        }
+    }
+
+    private void Login()
+    {
+        if (!string.IsNullOrEmpty(loginName) && !string.IsNullOrEmpty(loginEmail))
+        {
+            UserSession.Login(loginName, loginEmail);
+            showLoginForm = false;
+            loginName = string.Empty;
+            loginEmail = string.Empty;
+        }
+    }
+
+    public void Dispose()
+    {
+        UserSession.OnChange -= StateHasChanged;
+    }
+}

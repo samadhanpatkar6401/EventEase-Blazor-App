@@ -1,0 +1,73 @@
+@page "/event/{EventId:int}"
+@inject EventService EventService
+@inject AttendanceService AttendanceService
+@inject NavigationManager Navigation
+
+<PageTitle>EventEase - @currentEvent?.Title</PageTitle>
+
+<div class="container">
+    @if (currentEvent != null)
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>@currentEvent.Title</h2>
+                        <p class="text-muted">@currentEvent.Description</p>
+                        
+                        <div class="event-details mt-4">
+                            <p><strong>Date:</strong> @currentEvent.Date.ToString("MMMM dd, yyyy 'at' h:mm tt")</p>
+                            <p><strong>Location:</strong> @currentEvent.Location</p>
+                            <p><strong>Capacity:</strong> @currentEvent.Capacity attendees</p>
+                        </div>
+
+                        <div class="mt-4">
+                            <RegistrationForm EventId="currentEvent.Id" 
+                                            OnRegistrationSubmitted="HandleRegistration" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <AttendanceTracker EventId="currentEvent.Id" Capacity="currentEvent.Capacity" />
+                
+                <div class="mt-4">
+                    <button class="btn btn-outline-secondary" @onclick="GoBack">
+                        ← Back to Events
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            Event not found.
+        </div>
+        <button class="btn btn-primary" @onclick="GoBack">Back to Events</button>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int EventId { get; set; }
+
+    private Event? currentEvent;
+
+    protected override void OnParametersSet()
+    {
+        currentEvent = EventService.GetEventById(EventId);
+    }
+
+    private void HandleRegistration(Registration registration)
+    {
+        AttendanceService.RegisterForEvent(registration);
+        StateHasChanged();
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/events");
+    }
+}
